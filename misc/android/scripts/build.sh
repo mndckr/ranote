@@ -19,7 +19,9 @@ python3 "$SCRIPT_DIR/patch-manifest.py" \
   "$APP_SRC_DIR/.pixiewood/android/app/src/main/AndroidManifest.xml"
 "$PIXIEWOOD_DIR/pixiewood" build "$@"
 
-apk_dir=$APP_SRC_DIR/.pixiewood/android/app/build/outputs/apk/debug
+apk_type=debug
+grep -qx 'release=true' "$APP_SRC_DIR/.pixiewood/pixiewood.ini" && apk_type=release
+apk_dir=$APP_SRC_DIR/.pixiewood/android/app/build/outputs/apk/$apk_type
 shopt -s nullglob
 apks=("$apk_dir"/*.apk)
 [ ${#apks[@]} -gt 0 ] || die "no APK produced under $apk_dir"
@@ -29,6 +31,15 @@ apk=${apks[0]}
 for candidate in "${apks[@]}"; do
   [[ $candidate == *universal* ]] && apk=$candidate
 done
+
+# Gradle emits a release APK unsigned. Sign it with the debug key so it can be
+# sideloaded, and installed over the debug build without wiping app data.
+if [[ $apk == *-unsigned* ]]; then
+  keystore=$HOME/.android/debug.keystore
+  [ -f "$keystore" ] || die "no signing key at $keystore"
+  "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" sign \
+    --ks "$keystore" --ks-pass pass:android --key-pass pass:android "$apk"
+fi
 
 mkdir -p "$BUILD_DIR"
 cp "$apk" "$APP_APK"

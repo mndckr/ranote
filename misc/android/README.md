@@ -62,6 +62,13 @@ just android-app-build        # cross-compile rnote-ui + Gradle package
 just android-app-install      # adb install -r + launch
 just android-app-logcat       # filtered Gtk/Gdk/GLib/rnote/AndroidRuntime log
 just android-app-device-check # device, GPU, version, frame stats, memory, crashes, logcat
+```
+
+`scripts/setup.sh --release` reconfigures the GTK stack and app for a release
+build; `scripts/build.sh` then signs Gradle's unsigned release APK with
+`~/.android/debug.keystore`, so it installs over an existing debug build.
+
+```sh
 just android-app-perf-on      # opt into the debug-only perf instrumentation (#12)
 just android-app-perf-off     # opt out again
 ```

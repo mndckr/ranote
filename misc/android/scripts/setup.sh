@@ -120,6 +120,7 @@ printf 'Configuring %s for aarch64 and x86_64\n' "$APP_ID"
 cd "$APP_SRC_DIR"
 rm -rf .pixiewood
 "$PIXIEWOOD_DIR/pixiewood" prepare \
+  "$@" \
   --sdk "$ANDROID_HOME" \
   --toolchain "$ANDROID_NDK_HOME" \
   --meson "$MESON_BIN" \
